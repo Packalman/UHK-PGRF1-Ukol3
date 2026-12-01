@@ -59,6 +59,7 @@ public class Controller {
         solids.add(new Pyramid());
         solids.get(1).setModelMatrix(new Mat4Rot(0.75, 1, -0.1, 0));
         solids.add(new Cylinder(12));
+        solids.add(new Torus(12, 12));
 
         viewport = new Viewport(canvas.getWidth(), canvas.getHeight());
         meshRenderer = new WireframeMeshRenderer(new GraphicsLineRasterizer(canvas.getRaster()));
