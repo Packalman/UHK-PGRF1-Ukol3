@@ -1,9 +1,6 @@
 package controller;
 
-import graphics.mesh.Arrow;
-import graphics.mesh.Axis;
-import graphics.mesh.Pyramid;
-import graphics.mesh.Solid;
+import graphics.mesh.*;
 import graphics.rasterizer.GraphicsLineRasterizer;
 import graphics.rasterizer.MeshRenderer;
 import graphics.rasterizer.WireframeMeshRenderer;
@@ -61,6 +58,7 @@ public class Controller {
         solids.add(new Arrow());
         solids.add(new Pyramid());
         solids.get(1).setModelMatrix(new Mat4Rot(0.75, 1, -0.1, 0));
+        solids.add(new Cylinder(12));
 
         viewport = new Viewport(canvas.getWidth(), canvas.getHeight());
         meshRenderer = new WireframeMeshRenderer(new GraphicsLineRasterizer(canvas.getRaster()));
