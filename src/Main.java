@@ -3,6 +3,9 @@ import view.Window;
 
 import javax.swing.SwingUtilities;
 
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+
 import static javax.swing.SwingUtilities.invokeLater;
 
 /**
@@ -17,7 +20,15 @@ public class Main {
     public static void main(String[] args) {
         invokeLater(() -> {
             Window window = new Window(800, 600);
-            new Controller(window.getCanvas(), window.getToolbar()).init();
+            Controller controller = new Controller(window.getCanvas(), window.getToolbar());
+            controller.init();
+
+            window.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosing(WindowEvent e) {
+                    controller.windowClosing();
+                }
+            });
         });
     }
 

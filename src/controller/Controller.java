@@ -19,7 +19,9 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 import javax.swing.AbstractAction;
@@ -27,7 +29,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
 
-import static java.awt.event.KeyEvent.VK_C;
+import static java.awt.event.KeyEvent.*;
 import static javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW;
 import static javax.swing.KeyStroke.getKeyStroke;
 
@@ -44,6 +46,10 @@ public class Controller {
 
     private ProjectionType projectionType = ProjectionType.Perspective;
     private final Axis axisSolid = new Axis();
+
+    private Camera camera = new Camera();
+    private HashSet<Integer> pressedKeys = new HashSet<>();
+    private boolean runUpdateLoop = true;
     /* -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=- Constructors -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= */
 
     public Controller(Canvas canvas, Toolbar toolbar) {
@@ -70,7 +76,11 @@ public class Controller {
         registerShapesPopupListener();
         registerInputListeners();
         registerResetShortcut();
+
+        camera = camera.addAzimuth(0);
+
         render();
+        startUpdateLoop();
     }
 
     /* -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=- Actions -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=- */
@@ -140,16 +150,14 @@ public class Controller {
         canvas.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                // TODO (cvičení 10): Implementujte pohyb kamery pomocí kláves W/S/A/D (vpřed, vzad, vlevo, vpravo).
-                // TODO (cvičení 10): Klávesami Q/E otáčejte kameru doleva a doprava změnou azimutu.
-                // TODO (cvičení 10): Klávesami SHIFT/CTRL pohybujte kamerou nahoru a dolů.
+                pressedKeys.add(e.getKeyCode());
                 // TODO (cvičení 10): Umožněte posunutí, otočení a změnu měřítka vybraného tělesa.
                 // BONUS (cvičení 10): Přidejte přepínání mezi globálními a lokálními transformacemi.
             }
 
             @Override
             public void keyReleased(KeyEvent e) {
-                // TODO (cvičení 10): Ukončete pohyb kamery při uvolnění příslušné klávesy, pokud používáte průběžné ovládání.
+                pressedKeys.remove(e.getKeyCode());
             }
         });
 
@@ -199,6 +207,64 @@ public class Controller {
                 restoreToolbarFocus();
             }
         });
+    }
+
+    private void startUpdateLoop(){
+        //https://stackoverflow.com/questions/4120528/repaint-in-a-loop
+
+        new Thread(()->{
+            runUpdateLoop = true;
+            long previousTime = System.currentTimeMillis();
+            while (runUpdateLoop){
+                try{
+                    long currentTime = System.currentTimeMillis();
+                    double delta = (currentTime-previousTime)*0.001;
+                    SwingUtilities.invokeAndWait(()->{
+                        update(delta);
+                    });
+                    Thread.sleep(10);
+                    previousTime = currentTime;
+                }
+                catch (InterruptedException e) {
+                    runUpdateLoop = false;
+                    throw new RuntimeException(e);
+                } catch (InvocationTargetException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }).start();
+    }
+
+    public void windowClosing() {
+        stopUpdateLoop();
+    }
+
+    private void stopUpdateLoop(){
+        runUpdateLoop = false;
+    }
+
+    private void update(double delta){
+        if (pressedKeys.contains(VK_W))
+            camera = camera.forward(delta);
+        if (pressedKeys.contains(VK_A))
+            camera = camera.left(delta);
+        if (pressedKeys.contains(VK_S))
+            camera = camera.backward(delta);
+        if (pressedKeys.contains(VK_D))
+            camera = camera.right(delta);
+
+        if (pressedKeys.contains(VK_Q))
+            camera = camera.addAzimuth(delta);
+        if (pressedKeys.contains(VK_E))
+            camera = camera.addAzimuth(-delta);
+
+        if (pressedKeys.contains(VK_SPACE))
+            camera = camera.up(delta);
+        if (pressedKeys.contains(VK_CONTROL))
+            camera = camera.down(delta);
+
+        meshRenderer.setView(camera.getViewMatrix());
+        render();
     }
 
     /* -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= Rendering -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= */
