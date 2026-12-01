@@ -161,6 +161,8 @@ public class Controller {
         });
 
         MouseAdapter mouse = new MouseAdapter() {
+            Vec2D lastMousePos = null;
+
             @Override
             public void mouseClicked(MouseEvent e) {
                 // TODO (cvičení 10): Umožněte výběr tělesa kliknutím a aktivní těleso zvýrazněte žlutou barvou.
@@ -168,19 +170,26 @@ public class Controller {
 
             @Override
             public void mousePressed(MouseEvent e) {
-                // TODO (cvičení 10): Uložte počáteční polohu myši pro následný výpočet jejího pohybu.
+                lastMousePos = new Vec2D(e.getX(), e.getY());
                 canvas.requestFocusInWindow();
             }
 
             @Override
             public void mouseReleased(MouseEvent e) {
-                // TODO (cvičení 10): Ukončete případné tažení myší.
+                lastMousePos = null;
             }
 
             @Override
             public void mouseDragged(MouseEvent e) {
-                // TODO (cvičení 10): Vypočítejte změnu polohy myši a upravte azimut a zenit kamery.
-                // TODO (cvičení 10): Aktualizujte poslední polohu myši a znovu vykreslete scénu.
+                if (lastMousePos==null)
+                    return;
+                Vec2D currentMousePos = new Vec2D(e.getX(), e.getY());
+
+                Vec2D deltaPos = currentMousePos.sub(lastMousePos);
+                camera = camera.addAzimuth(-deltaPos.getX()*0.01);
+                camera = camera.addZenith(-deltaPos.getY()*0.01);
+                lastMousePos = currentMousePos;
+
                 // BONUS (cvičení 10): Umožněte transformaci aktivního tělesa tažením za gizmo.
             }
         };
@@ -243,14 +252,17 @@ public class Controller {
     }
 
     private void update(double delta){
+        double moveSpeed = delta;
+        if (pressedKeys.contains(VK_SHIFT))
+            moveSpeed*=3;
         if (pressedKeys.contains(VK_W))
-            camera = camera.forward(delta);
+            camera = camera.forward(moveSpeed);
         if (pressedKeys.contains(VK_A))
-            camera = camera.left(delta);
+            camera = camera.left(moveSpeed);
         if (pressedKeys.contains(VK_S))
-            camera = camera.backward(delta);
+            camera = camera.backward(moveSpeed);
         if (pressedKeys.contains(VK_D))
-            camera = camera.right(delta);
+            camera = camera.right(moveSpeed);
 
         if (pressedKeys.contains(VK_Q))
             camera = camera.addAzimuth(delta);
@@ -258,9 +270,9 @@ public class Controller {
             camera = camera.addAzimuth(-delta);
 
         if (pressedKeys.contains(VK_SPACE))
-            camera = camera.up(delta);
+            camera = camera.up(moveSpeed);
         if (pressedKeys.contains(VK_CONTROL))
-            camera = camera.down(delta);
+            camera = camera.down(moveSpeed);
 
         meshRenderer.setView(camera.getViewMatrix());
         render();
@@ -273,10 +285,6 @@ public class Controller {
         meshRenderer.render(solids, viewport, Color.ORANGE);
 
         // TODO (cvičení 10): Rozšiřte scénu alespoň o tři různá tělesa z každé skupiny a respektujte jejich viditelnost.
-        // TODO (cvičení 10): Aplikujte modelovací, pohledovou a projekční matici. Po perspektivním dělení převeďte vrcholy do NDC.
-        // HOTOVO (cvičení 10): Implementujte přísné ořezávání hran v homogenních souřadnicích před perspektivním dělením.
-        // TODO (cvičení 10): Podle stavu checkboxu vykreslete osy X (červená), Y (zelená) a Z (modrá).
-
         // TODO (cvičení 11): Vytvořte Fergusonovu, Bézierovu a Coonsovu kubiku pomocí třídy Cubic a čtyř řídicích bodů.
         // TODO (cvičení 11): Vzorkujte křivky pomocí compute(t) a sousední body propojte úsečkami.
         // TODO (cvičení 11): Vytvořte bikubickou plochu ze 16 řídicích bodů a vykreslete její síť pomocí compute(u, v).
