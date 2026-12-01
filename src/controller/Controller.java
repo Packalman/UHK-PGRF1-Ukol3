@@ -119,8 +119,12 @@ public class Controller {
         });
 
         toolbar.getAxesCheckBox().addActionListener(e -> {
-            // TODO (cvičení 10): Podle stavu checkboxu zapínejte nebo vypínejte zobrazení souřadnicových os.
-            // TODO (cvičení 10): Osy vykreslujte v barvách X (červená), Y (zelená) a Z (modrá).
+            if (toolbar.getAxesCheckBox().isSelected()){
+                solids.add(axisSolid);
+            }
+            else {
+                solids.remove(axisSolid);
+            }
             render();
         });
 
