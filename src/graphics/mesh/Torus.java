@@ -10,8 +10,8 @@ import transforms.Point3D;
 /// Donut
 public class Torus extends Solid {
     /// This constructor assumes the following:
-    /// - Y axis is the vertical one
-    /// - Torus is placed in alignment with the XZ plane
+    /// - Z axis is the vertical one
+    /// - Torus is placed in alignment with the XY plane
     ///
     /// @param hSides horizontal side count
     /// @param vSides vertical side count
@@ -24,7 +24,7 @@ public class Torus extends Solid {
         double vAngleIncrement = (2. * Math.PI) / vSides;
         double hAngleIncrement = (2. * Math.PI) / hSides;
 
-        Mat4 rotMat = new Mat4RotZ(vAngleIncrement);
+        Mat4 rotMat = new Mat4RotY(vAngleIncrement);
         Point3D[] pattern = new Point3D[vSides];
 
         for (int v = 0; v < vSides; v++) {
@@ -32,7 +32,7 @@ public class Torus extends Solid {
             p = p.mul(rotMat);
         }
 
-        rotMat = new Mat4RotY(hAngleIncrement);
+        rotMat = new Mat4RotZ(hAngleIncrement);
 
         Point3D[] verticies = new Point3D[hSides * vSides];
         int[] indicies = new int[hSides * vSides * 4];
