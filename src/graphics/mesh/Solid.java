@@ -2,6 +2,7 @@ package graphics.mesh;
 
 import graphics.buffer.IndexBuffer;
 import graphics.buffer.VertexBuffer;
+import graphics.collision.Shape;
 import transforms.Mat4;
 import transforms.Mat4Identity;
 
@@ -49,6 +50,10 @@ public abstract class Solid {
 
     public Mat4 getModelMatrix(){
         return this.model;
+    }
+
+    public Shape[] getShapes(){
+        return new Shape[0];
     }
 
     public int getLineColor(int index){
