@@ -58,7 +58,7 @@ public class WorldObject {
         Mat4 inverseRot = _inverseRot.get();
 
         Vec3D localPos = new Point3D(worldPos).mul(inversePos).ignoreW();
-        Vec3D localDirection = new Point3D(worldPos).mul(inverseRot).ignoreW();
+        Vec3D localDirection = direction;//new Point3D(direction).mul(inverseRot).ignoreW();
 
         for (int i = 0; i < shapes.length; i++) {
             if (shapes[i].intersect(localPos, localDirection))

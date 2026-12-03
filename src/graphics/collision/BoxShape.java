@@ -38,24 +38,25 @@ public class BoxShape extends Shape {
             else if (s1 > size.getX()){
                 intersect = Plane.intersectYZ(ray, size.getX() - s1);
             }
-            intersect.add(new Vec3D(0, s2, s3));
+            intersect = intersect.add(new Vec3D(0, s2, s3));
 
             if (intersect.getY() >= 0 && intersect.getZ() >= 0 && intersect.getY() <= size.getY() && intersect.getZ() <= size.getZ())
             {
+                //TODO: fix wrong distance calculation
                 double d = intersect.length();
-                if (d > 0 && (distance == -1 || d < distance))
+                if (distance == -1 || d < distance)
                     distance = d;
             }
         }
         if (r2!=0) {
             Vec3D intersect = new Vec3D(-1, -1, -1);
-            if (r2>0 && s2 < 0){
+            if (r2 > 0 && s2 < 0){
                 intersect = Plane.intersectXZ(ray, -s2);
             }
             else if (s2 > size.getY()){
                 intersect = Plane.intersectXZ(ray, size.getY() - s2);
             }
-            intersect.add(new Vec3D(s1, 0, s3));
+            intersect = intersect.add(new Vec3D(s1, 0, s3));
 
             if (intersect.getX() >= 0 && intersect.getZ() >= 0 && intersect.getX() <= size.getX() && intersect.getZ() <= size.getZ())
             {
@@ -66,19 +67,18 @@ public class BoxShape extends Shape {
         }
         if (r3!=0) {
             Vec3D intersect = new Vec3D(-1, -1, -1);
-            if (r3>0 && s3 < 0){
+            if (r3 > 0 && s3 < 0){
                 intersect = Plane.intersectXY(ray, -s3);
             }
             else if (s3 > size.getZ()){
                 intersect = Plane.intersectXY(ray, size.getZ() - s3);
             }
-            intersect.add(new Vec3D(s1, s2, 0));
-
+            intersect = intersect.add(new Vec3D(s1, s2, 0));
 
             if (intersect.getX() >= 0 && intersect.getY() >= 0 && intersect.getX() <= size.getX() && intersect.getY() <= size.getY())
             {
                 double d = intersect.length();
-                if (d > 0 && (distance == -1 || d < distance))
+                if (distance == -1 || d < distance)
                     distance = d;
             }
         }

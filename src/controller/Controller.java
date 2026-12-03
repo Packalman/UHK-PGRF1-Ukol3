@@ -1,10 +1,12 @@
 package controller;
 
+import graphics.collision.Raycaster;
 import graphics.mesh.*;
 import graphics.rasterizer.GraphicsLineRasterizer;
 import graphics.rasterizer.MeshRenderer;
 import graphics.rasterizer.WireframeMeshRenderer;
 import graphics.viewport.Viewport;
+import graphics.world_object.WorldObject;
 import transforms.*;
 import view.Canvas;
 import view.gui.CheckBox;
@@ -37,6 +39,8 @@ public class Controller {
     private final Canvas canvas;
     private final Toolbar toolbar;
 
+    private final List<WorldObject> worldObjects;
+
     private final List<Solid> solids;
     private final Viewport viewport;
     private final MeshRenderer meshRenderer;
@@ -45,7 +49,7 @@ public class Controller {
     private final Axis axisSolid = new Axis();
 
     private Camera camera = new Camera();
-    private HashSet<Integer> pressedKeys = new HashSet<>();
+    private final HashSet<Integer> pressedKeys = new HashSet<>();
     private boolean runUpdateLoop = true;
     /* -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=- Constructors -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= */
 
@@ -54,17 +58,23 @@ public class Controller {
         this.toolbar = toolbar;
 
         solids = new ArrayList<>();
-        //solids.add(new Triangle());
-        solids.add(new Arrow());
-        solids.add(new Pyramid());
-        solids.get(1).setModelMatrix(new Mat4Rot(0.75, 1, -0.1, 0));
-        solids.add(new Cylinder(12));
-        solids.add(new Torus(12, 12));
+        solids.add(Curve.coon());
+        solids.add(Curve.bezier());
+
+        worldObjects = new ArrayList<>();
+        worldObjects.add(new WorldObject(new Triangle(), 3, -5, 0));
+        worldObjects.add(new WorldObject(new Arrow(), 3, -4, 0));
+        worldObjects.add(new WorldObject(new Pyramid(), 3, -3, 0));
+        worldObjects.add(new WorldObject(new Cylinder(12), 3, -2, 0));
+        worldObjects.add(new WorldObject(new Torus(12, 12), 3, -1, 0));
+        worldObjects.add(new WorldObject(new Cube(), 3, 4, 0));
 
         viewport = new Viewport(canvas.getWidth(), canvas.getHeight());
         meshRenderer = new WireframeMeshRenderer(new GraphicsLineRasterizer(canvas.getRaster()));
         meshRenderer.setProjection(new Mat4PerspRH(Math.PI/2., canvas.getHeight()/(double)canvas.getWidth(), 0.1, 1000.0));
-        meshRenderer.setView(new Mat4Transl(0, 0, -2));
+
+        camera = camera.backward(1);
+        meshRenderer.setView(camera.getViewMatrix());
     }
 
     /* -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=- Initialization -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= */
@@ -166,6 +176,8 @@ public class Controller {
             @Override
             public void mouseClicked(MouseEvent e) {
                 // TODO (cvičení 10): Umožněte výběr tělesa kliknutím a aktivní těleso zvýrazněte žlutou barvou.
+                if(Raycaster.cast(worldObjects, camera.getEye(), camera.getViewVector()))
+                    System.out.println("HIT AN OBJECT!");
             }
 
             @Override
@@ -283,6 +295,7 @@ public class Controller {
     private void render() {
         canvas.clear();
         meshRenderer.render(solids, viewport, Color.ORANGE);
+        meshRenderer.renderWorldObjects(worldObjects, viewport, Color.ORANGE);
 
         // TODO (cvičení 10): Rozšiřte scénu alespoň o tři různá tělesa z každé skupiny a respektujte jejich viditelnost.
         // TODO (cvičení 11): Vytvořte Fergusonovu, Bézierovu a Coonsovu kubiku pomocí třídy Cubic a čtyř řídicích bodů.
