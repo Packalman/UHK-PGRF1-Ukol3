@@ -2,6 +2,8 @@ package graphics.collision;
 
 import transforms.Vec3D;
 
+import java.util.Optional;
+
 public abstract class Shape {
     protected final Vec3D offset;
 
@@ -9,7 +11,8 @@ public abstract class Shape {
         this.offset = offset;
     }
 
-    public boolean intersect(Vec3D startPos, Vec3D ray){
-        return false;
+    /// Returns distance or -1, if no collision occurred
+    public Optional<Double> intersect(Vec3D startPos, Vec3D ray){
+        return Optional.empty();
     }
 }

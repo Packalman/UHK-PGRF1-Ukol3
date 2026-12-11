@@ -15,6 +15,8 @@ public abstract class Solid {
 
     private Mat4 model;
 
+    private Integer colorOverride;
+
     protected Solid(VertexBuffer vertexBuffer, IndexBuffer indexBuffer) {
         this.model = new Mat4Identity();
 
@@ -57,6 +59,16 @@ public abstract class Solid {
     }
 
     public int getLineColor(int index){
+        if (colorOverride!=null)
+            return colorOverride;
         return Color.ORANGE.getRGB();
+    }
+
+    public void setColorOverride(Color yellow) {
+        colorOverride = yellow.getRGB();
+    }
+
+    public void resetColorOverride() {
+        colorOverride = null;
     }
 }

@@ -3,6 +3,9 @@ package graphics.world_object;
 import graphics.mesh.Solid;
 import transforms.*;
 
+import java.awt.*;
+import java.util.Optional;
+
 public class WorldObject {
     private final Solid solid;
     private Vec3D position;
@@ -47,24 +50,34 @@ public class WorldObject {
         return new Mat4Transl(position);
     }
 
-    public boolean getRaycastHit(Vec3D worldPos, Vec3D direction){
+    public void setPosition(Vec3D position){
+        this.position = position;
+    }
+
+    public void setColorOverride(Color yellow) {
+        solid.setColorOverride(yellow);
+    }
+
+    public void resetColorOverride(){
+        solid.resetColorOverride();
+    }
+
+    public Optional<Double> getRaycastHit(Vec3D worldPos, Vec3D direction) {
         var shapes = solid.getShapes();
+        Vec3D localPos = worldPos.sub(this.position);
 
-        var _inversePos = getPosMatrix().inverse();
-        var _inverseRot = getRotationMatrix().inverse();
-        if (_inversePos.isEmpty() ||_inverseRot.isEmpty())
-            return false;
-        Mat4 inversePos = _inversePos.get();
-        Mat4 inverseRot = _inverseRot.get();
-
-        Vec3D localPos = new Point3D(worldPos).mul(inversePos).ignoreW();
-        Vec3D localDirection = direction;//new Point3D(direction).mul(inverseRot).ignoreW();
-
+        double distance = -1;
         for (int i = 0; i < shapes.length; i++) {
-            if (shapes[i].intersect(localPos, localDirection))
-                return true;
+            var r = shapes[i].intersect(localPos, direction);
+
+
+            if (r.isPresent() && (distance == -1 || r.get() < distance)) {
+                distance = r.get();
+            }
         }
 
-        return false;
+        if (distance == -1)
+            return Optional.empty();
+        return Optional.of(distance);
     }
 }
