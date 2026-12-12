@@ -47,8 +47,8 @@ public class Controller {
     private final Viewport viewport;
     private final MeshRenderer meshRenderer;
 
-    private final double Z_NEAR = 0.1f;
-    private final double Z_FAR = 1000f;
+    private static final double Z_NEAR = 0.1f;
+    private static final double Z_FAR = 1000f;
     private ProjectionType projectionType = ProjectionType.Perspective;
     private final double perspectiveVerticalAngle;
     private final double perspectiveHorizontalAngle;
@@ -80,6 +80,9 @@ public class Controller {
         worldObjects.add(new WorldObject(new Torus(12, 12), 3, -1, 0));
         //worldObjects.add(new WorldObject(new Cube(), 3, 4, 0));
         worldObjects.add(new WorldObject(new Plane()));
+        worldObjects.add(new WorldObject(new Plane(), 5, 5, 0));
+        worldObjects.add(new WorldObject(new Plane(), 10, 5, 0));
+        worldObjects.add(new WorldObject(new Plane(), 30, 5, 0));
         worldObjects.add(cursor3d);
 
         viewport = new Viewport(canvas.getWidth(), canvas.getHeight());
@@ -196,17 +199,8 @@ public class Controller {
 
             @Override
             public void mouseMoved(MouseEvent e) {
-                double mouseX = 1. - e.getX()/(double)canvas.getWidth() - 0.5;
-                double mouseY = 1. - e.getY()/(double)canvas.getHeight() - 0.5;
+                var r = Raycaster.castScreenSingle(worldObjects, camera, new Vec2D(e.getX(), e.getY()), new Vec2D(canvas.getWidth(), canvas.getHeight()), perspectiveHorizontalAngle, perspectiveVerticalAngle);
 
-                // perspective
-                var view = new Point3D(camera.getViewVector());
-                view = view.mul(new Mat4RotY(-mouseY*perspectiveVerticalAngle));
-                view = view.mul(new Mat4RotZ(mouseX*perspectiveHorizontalAngle));
-
-                cursor3d.setPosition(camera.getEye().add(view.mul(10.).ignoreW()));
-
-                var r = Raycaster.cast(worldObjects, camera.getEye(), view.ignoreW());
                 if(r.isPresent()){
                     var o = r.get();
                     if (o!=selectedWorldObject) {
@@ -227,15 +221,7 @@ public class Controller {
             @Override
             public void mouseClicked(MouseEvent e) {
                 // TODO (cvičení 10): Umožněte výběr tělesa kliknutím a aktivní těleso zvýrazněte žlutou barvou.
-                double mouseX = 1. - e.getX()/(double)canvas.getWidth() - 0.5;
-                double mouseY = 1. - e.getY()/(double)canvas.getHeight() - 0.5;
-
-                // perspective
-                var view = new Point3D(camera.getViewVector());
-                view = view.mul(new Mat4RotY(-mouseY*perspectiveVerticalAngle));
-                view = view.mul(new Mat4RotZ(mouseX*perspectiveHorizontalAngle));
-
-                var r = Raycaster.cast(worldObjects, camera.getEye(), view.ignoreW());
+                var r = Raycaster.castScreenSingle(worldObjects, camera, new Vec2D(e.getX(), e.getY()), new Vec2D(canvas.getWidth(), canvas.getHeight()), perspectiveHorizontalAngle, perspectiveVerticalAngle);
                 if(r.isPresent()){
                     var o = r.get();
                     if (o != selectedWorldObject){
@@ -370,38 +356,18 @@ public class Controller {
         canvas.clear();
 
         int pixelSize = 4;
-        int sizeX = canvas.getWidth()/pixelSize;
-        int sizeY = canvas.getHeight()/pixelSize;
-
-        //Vec3D leftView = new Point3D(camera.getViewVector()).mul(new Mat4RotZ(-perspectiveHorizontalAngle)).ignoreW().normalized().get();
-        //Vec3D topView = new Point3D(camera.getViewVector()).mul(new Mat4RotY(perspectiveVerticalAngle)).ignoreW().normalized().get();
-
+        int sizeX = canvas.getRaster().getWidth()/pixelSize;
+        int sizeY = canvas.getRaster().getHeight()/pixelSize;
+        boolean[] hits = Raycaster.castScreenAll(worldObjects, camera, new Vec2D(sizeX, sizeY), perspectiveHorizontalAngle, perspectiveVerticalAngle);
         var g = canvas.getRaster().createGraphics();
-        for (int w = 0; w < sizeX; w++) {
-            for (int h = 0; h < sizeY; h++) {
-                double dx = (w/(double)sizeX) - 0.5;
-                double dy = (h/(double)sizeY) - 0.5;
-
-                /*
-                dx = 1.-dx;
-                dy = 1.-dy;*/
-
-                // perspective
-                //var view = new Point3D(leftView.mul(dx*2).add(topView.mul(dy*2)));
-
-                var view = new Point3D(camera.getViewVector());
-                view = view.mul(new Mat4RotY(dy*perspectiveVerticalAngle));
-                view = view.mul(new Mat4RotZ(-dx*perspectiveHorizontalAngle));
-
-
-                var r = Raycaster.cast(worldObjects, camera.getEye(), view.ignoreW());
-                if(r.isPresent()){
-                    g.setColor(Color.RED);
-                    g.fillRect(w*pixelSize, h*pixelSize, pixelSize, pixelSize);
-                }
+        g.setColor(Color.RED);
+        for (int x = 0; x < sizeX; x++) {
+            for (int y = 0; y < sizeY; y++) {
+                if (hits[x + y*sizeX])
+                    g.fillRect(x*pixelSize, y*pixelSize, pixelSize, pixelSize);
             }
         }
-        g.setColor(Color.BLACK);
+
         g.dispose();
 
         

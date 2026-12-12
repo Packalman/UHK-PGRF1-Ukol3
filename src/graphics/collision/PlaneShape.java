@@ -17,7 +17,7 @@ public class PlaneShape extends Shape{
     public Optional<Double> intersect(Vec3D startPos, Vec3D ray) {
         if (ray.getZ()!=0) {
             var intersect = Plane.intersectXY(ray, -startPos.getZ() + offset.getZ());
-            intersect = intersect.add(new Vec2D(offset.getX(), offset.getY()));
+            intersect = intersect.sub(new Vec2D(offset.getX(), offset.getY()));
             intersect = intersect.add(new Vec2D(startPos.getX(), startPos.getY()));
 
             if (intersect.getX() >= 0 && intersect.getX() <= sizeX && intersect.getY() >= 0 && intersect.getY() <= sizeY) {

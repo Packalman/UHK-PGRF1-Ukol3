@@ -16,6 +16,7 @@ public class Camera {
 	private final double azimuth, radius, zenith;
 	private final boolean firstPerson; // true -> 1st person, false -> 3rd person
 	private final Vec3D eye, pos, viewVector;
+	private final Vec3D upVector, rightVector;
 	private final Mat4 view;
 
 	/**
@@ -113,10 +114,12 @@ public class Camera {
 		viewVector = new Vec3D((double) (Math.cos(azimuth) * Math.cos(zenith)),
 				(double) (Math.sin(azimuth) * Math.cos(zenith)),
 				(double) Math.sin(zenith));
-		final Vec3D upVector = new Vec3D(
+		this.upVector = new Vec3D(
 				(double) (Math.cos(azimuth) * Math.cos(zenith + Math.PI / 2)),
 				(double) (Math.sin(azimuth) * Math.cos(zenith + Math.PI / 2)),
 				(double) Math.sin(zenith + Math.PI / 2));
+		this.rightVector = viewVector.cross(upVector).normalized().get();
+
 		if (firstPerson) {
 			eye = new Vec3D(pos);
 			view = new Mat4ViewRH(pos, viewVector.mul(radius), upVector);
@@ -262,6 +265,24 @@ public class Camera {
 	 */
 	public Vec3D getViewVector() {
 		return viewVector;
+	}
+
+	/**
+	 * Returns the up direction as specified by azimuth and zenith
+	 *
+	 * @return up vector
+	 */
+	public Vec3D getUpVector() {
+		return upVector;
+	}
+
+	/**
+	 * Returns the right direction as specified by azimuth and zenith
+	 *
+	 * @return right vector
+	 */
+	public Vec3D getRightVector() {
+		return rightVector;
 	}
 
 	/**
