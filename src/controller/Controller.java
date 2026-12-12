@@ -79,10 +79,6 @@ public class Controller {
         worldObjects.add(new WorldObject(new Cylinder(12), 3, -2, 0));
         worldObjects.add(new WorldObject(new Torus(12, 12), 3, -1, 0));
         worldObjects.add(new WorldObject(new Cube(), 3, 4, 0));
-        worldObjects.add(new WorldObject(new Plane()));
-        worldObjects.add(new WorldObject(new Plane(), 5, 5, 0));
-        worldObjects.add(new WorldObject(new Plane(), 10, 5, 0));
-        worldObjects.add(new WorldObject(new Plane(), 30, 5, 0));
         worldObjects.add(cursor3d);
 
         viewport = new Viewport(canvas.getWidth(), canvas.getHeight());

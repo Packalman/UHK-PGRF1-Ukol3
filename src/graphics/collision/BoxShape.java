@@ -112,73 +112,9 @@ public class BoxShape extends Shape {
             }
         }
         if (hit){
-            //System.out.printf("%s, %s\n", distance, hitPoint);
             return Optional.of(distance);
         }
         return super.intersect(startPos, ray);
-
-
-        /*
-        if (directionX!=0) {
-            Vec2D intersect = new Vec2D(-1);
-            if (directionX>0 && startX < 0){
-                intersect = Plane.intersectYZ(ray, -startX);
-            }
-            else if (startX > size.getX()){
-                intersect = Plane.intersectYZ(ray, size.getX() - startX);
-            }
-            intersect = intersect.add(new Vec2D(startY, startZ));
-            System.out.println(intersect);
-            if (intersect.getX() >= 0 && intersect.getY() >= 0 && intersect.getX() <= size.getY() && intersect.getY() <= size.getZ())
-            {
-                //TODO: fix wrong distance calculation
-                //double d = ;
-                //if (distance == -1 || d < distance)
-                hitPoint = new Vec3D(0, intersect.getX(), intersect.getY());
-
-                distance = 1;
-            }
-        }
-        if (directionY!=0) {
-            Vec2D intersect = new Vec2D(-1);
-            if (directionY > 0 && startY < 0){
-                intersect = Plane.intersectXZ(ray, -startY);
-            }
-            else if (startY > size.getY()){
-                intersect = Plane.intersectXZ(ray, size.getY() - startY);
-            }
-            intersect = intersect.add(new Vec2D(startX, startZ));
-
-            if (intersect.getX() >= 0 && intersect.getY() >= 0 && intersect.getX() <= size.getX() && intersect.getY() <= size.getZ())
-            {
-                double d = intersect.length();
-                if (distance == -1 || d < distance)
-                    distance = d;
-            }
-        }
-        if (directionZ!=0) {
-            Vec2D intersect = new Vec2D(-1);
-            if (directionZ > 0 && startZ < 0){
-                intersect = Plane.intersectXY(ray, -startZ);
-            }
-            else if (startZ > size.getZ()){
-                intersect = Plane.intersectXY(ray, size.getZ() - startZ);
-            }
-            intersect = intersect.add(new Vec2D(startX, startY));
-
-            if (intersect.getX() >= 0 && intersect.getY() >= 0 && intersect.getX() <= size.getX() && intersect.getY() <= size.getY())
-            {
-                double d = intersect.length();
-                if (distance == -1 || d < distance)
-                    distance = d;
-            }
-        }
-
-        System.out.println(distance);
-        if (distance>=0)
-            return distance;
-
-        return super.intersect(startPos, ray);*/
     }
 
     private int getXStanding(double x){
