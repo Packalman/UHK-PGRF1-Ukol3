@@ -26,6 +26,7 @@ public final class Toolbar extends JPanel {
     private final Button shapesButton;
     private final Button cameraButton;
     private final CheckBox axesCheckBox;
+    private final CheckBox raycastCheckBox;
     private final JPopupMenu shapesPopup;
     private final JPanel shapeOptionsPanel = new JPanel();
     private final Map<String, CheckBox> shapeOptions = new LinkedHashMap<>();
@@ -64,6 +65,12 @@ public final class Toolbar extends JPanel {
         axesCheckBox.setFont(axesCheckBox.getFont().deriveFont(Font.BOLD, 12f));
         axesCheckBox.setToolTipText("Zobrazit souřadnicové osy");
         controls.add(axesCheckBox);
+
+        raycastCheckBox = new CheckBox("Hitboxy");
+        raycastCheckBox.setFont(raycastCheckBox.getFont().deriveFont(Font.BOLD, 12f));
+        raycastCheckBox.setToolTipText("Zobrazit přehled hitboxů");
+        controls.add(raycastCheckBox);
+
         add(controls, BorderLayout.WEST);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
@@ -126,6 +133,10 @@ public final class Toolbar extends JPanel {
 
     public CheckBox getAxesCheckBox() {
         return axesCheckBox;
+    }
+
+    public CheckBox getRaycastCheckBox() {
+        return raycastCheckBox;
     }
 
     public JPopupMenu getShapesPopup() {

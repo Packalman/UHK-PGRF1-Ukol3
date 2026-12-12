@@ -364,21 +364,22 @@ public class Controller {
     private void render() {
         canvas.clear();
 
-        int pixelSize = 4;
-        int sizeX = canvas.getRaster().getWidth()/pixelSize;
-        int sizeY = canvas.getRaster().getHeight()/pixelSize;
-        boolean[] hits = Raycaster.castScreenAll(worldObjects, camera, new Vec2D(sizeX, sizeY), perspectiveHorizontalAngle, perspectiveVerticalAngle);
-        var g = canvas.getRaster().createGraphics();
-        g.setColor(Color.RED);
-        for (int x = 0; x < sizeX; x++) {
-            for (int y = 0; y < sizeY; y++) {
-                if (hits[x + y*sizeX])
-                    g.fillRect(x*pixelSize, y*pixelSize, pixelSize, pixelSize);
+        if (toolbar.getRaycastCheckBox().isSelected()){
+            int pixelSize = 4;
+            int sizeX = canvas.getRaster().getWidth()/pixelSize;
+            int sizeY = canvas.getRaster().getHeight()/pixelSize;
+            boolean[] hits = Raycaster.castScreenAll(worldObjects, camera, new Vec2D(sizeX, sizeY), perspectiveHorizontalAngle, perspectiveVerticalAngle);
+            var g = canvas.getRaster().createGraphics();
+            g.setColor(Color.RED);
+            for (int x = 0; x < sizeX; x++) {
+                for (int y = 0; y < sizeY; y++) {
+                    if (hits[x + y*sizeX])
+                        g.fillRect(x*pixelSize, y*pixelSize, pixelSize, pixelSize);
+                }
             }
+
+            g.dispose();
         }
-
-        g.dispose();
-
         
         meshRenderer.render(solids, viewport, Color.ORANGE);
         meshRenderer.renderWorldObjects(worldObjects, viewport, Color.ORANGE);
