@@ -78,7 +78,7 @@ public class Controller {
         worldObjects.add(new WorldObject(new Pyramid(), 3, -3, 0));
         worldObjects.add(new WorldObject(new Cylinder(12), 3, -2, 0));
         worldObjects.add(new WorldObject(new Torus(12, 12), 3, -1, 0));
-        //worldObjects.add(new WorldObject(new Cube(), 3, 4, 0));
+        worldObjects.add(new WorldObject(new Cube(), 3, 4, 0));
         worldObjects.add(new WorldObject(new Plane()));
         worldObjects.add(new WorldObject(new Plane(), 5, 5, 0));
         worldObjects.add(new WorldObject(new Plane(), 10, 5, 0));
@@ -89,8 +89,17 @@ public class Controller {
 
 
         double k = canvas.getHeight()/(double)canvas.getWidth();
-        perspectiveVerticalAngle = Math.PI/2;
-        perspectiveHorizontalAngle = perspectiveVerticalAngle / k;
+
+        perspectiveVerticalAngle = Math.PI/2.;
+        double h = canvas.getHeight()/2.;
+        double w = canvas.getWidth()/2.;
+
+        double alpha = perspectiveVerticalAngle/2.;
+        double dist = (h/Math.sin(alpha))*Math.cos(alpha);
+        var unitVec = new Vec2D(dist, w).normalized().get();
+        double beta = Math.acos(unitVec.getX());
+        perspectiveHorizontalAngle = 2.*beta;
+
         perspectiveMatrix = new Mat4PerspRH(perspectiveVerticalAngle, k, Z_NEAR, Z_FAR);
         orthogonalMatrix = new Mat4OrthoRH(canvas.getWidth()*.005, canvas.getHeight()*.005, Z_NEAR, Z_FAR);
 
