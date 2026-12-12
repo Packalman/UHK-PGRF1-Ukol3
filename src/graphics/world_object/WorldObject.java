@@ -12,19 +12,21 @@ public class WorldObject {
     //             Z    Y      X
     private double yaw, pitch, roll;
 
-    public WorldObject(Solid solid){
+    private boolean hover, focus;
+
+    public WorldObject(Solid solid) {
         this(solid, new Vec3D());
     }
 
-    public WorldObject(Solid solid, double x, double y, double z){
+    public WorldObject(Solid solid, double x, double y, double z) {
         this(solid, new Vec3D(x, y, z), 0, 0, 0);
     }
 
-    public WorldObject(Solid solid, Vec3D position){
+    public WorldObject(Solid solid, Vec3D position) {
         this(solid, position, 0, 0, 0);
     }
 
-    public WorldObject(Solid solid, Vec3D position, double yaw, double pitch, double roll){
+    public WorldObject(Solid solid, Vec3D position, double yaw, double pitch, double roll) {
         this.solid = solid;
         this.position = position;
         this.yaw = yaw;
@@ -32,34 +34,52 @@ public class WorldObject {
         this.roll = roll;
     }
 
-    public Solid getSolid(){
+    public Solid getSolid() {
         return this.solid;
     }
 
-    public Mat4 getWorldMatrix(){
+    public Mat4 getWorldMatrix() {
         return getRotationMatrix().mul(getPosMatrix());
     }
 
-    private Mat4 getRotationMatrix(){
+    private Mat4 getRotationMatrix() {
         return new Mat4RotX(roll)
                 .mul(new Mat4RotY(pitch))
                 .mul(new Mat4RotZ(yaw));
     }
 
-    private Mat4 getPosMatrix(){
+    private Mat4 getPosMatrix() {
         return new Mat4Transl(position);
     }
 
-    public void setPosition(Vec3D position){
+    public void setPosition(Vec3D position) {
         this.position = position;
     }
 
-    public void setColorOverride(Color yellow) {
-        solid.setColorOverride(yellow);
+    public void setFocus(boolean focus) {
+        this.focus = focus;
+        updateColorOverride();
     }
 
-    public void resetColorOverride(){
-        solid.resetColorOverride();
+    public void setHover(boolean hover) {
+        this.hover = hover;
+        updateColorOverride();
+    }
+
+    private void updateColorOverride() {
+        if (focus) {
+            if (hover) {
+                solid.setColorOverride(Color.GREEN);
+            } else {
+                solid.setColorOverride(Color.YELLOW);
+            }
+        } else {
+            if (hover) {
+                solid.setColorOverride(Color.RED);
+            } else {
+                solid.resetColorOverride();
+            }
+        }
     }
 
     public Optional<Double> getRaycastHit(Vec3D worldPos, Vec3D direction) {

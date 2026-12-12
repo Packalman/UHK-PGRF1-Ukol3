@@ -41,7 +41,7 @@ public class Controller {
 
     private final List<WorldObject> worldObjects;
     private WorldObject hoverWorldObject; // World object currently under the mouse
-    private WorldObject selectedWorldObject; // Selected, editable world-object
+    private WorldObject focusedWorldObject; // Selected, editable world-object
 
     private final List<Solid> solids;
     private final Viewport viewport;
@@ -79,6 +79,7 @@ public class Controller {
         worldObjects.add(new WorldObject(new Cylinder(12), 3, -2, 0));
         worldObjects.add(new WorldObject(new Torus(12, 12), 3, -1, 0));
         worldObjects.add(new WorldObject(new Cube(), 3, 4, 0));
+        worldObjects.add(new WorldObject(new Cube(), 3, 2, 0));
         worldObjects.add(cursor3d);
 
         viewport = new Viewport(canvas.getWidth(), canvas.getHeight());
@@ -206,19 +207,19 @@ public class Controller {
             public void mouseMoved(MouseEvent e) {
                 var r = Raycaster.castScreenSingle(worldObjects, camera, new Vec2D(e.getX(), e.getY()), new Vec2D(canvas.getWidth(), canvas.getHeight()), perspectiveHorizontalAngle, perspectiveVerticalAngle);
 
-                if(r.isPresent()){
+                if (r.isPresent()) {
                     var o = r.get();
-                    if (o!=selectedWorldObject) {
-                        if (o != hoverWorldObject) {
-                            if (hoverWorldObject != null)
-                                hoverWorldObject.resetColorOverride();
-                            hoverWorldObject = o;
-                        }
-                        hoverWorldObject.setColorOverride(Color.RED);
+                    //Update hover object
+                    if (o != hoverWorldObject) {
+                        if (hoverWorldObject != null)
+                            hoverWorldObject.setHover(false);
+
+                        o.setHover(true);
+                        hoverWorldObject = o;
                     }
-                } else if (hoverWorldObject!=null)
-                {
-                    hoverWorldObject.resetColorOverride();
+                } else if (hoverWorldObject != null) {
+                    if (hoverWorldObject != null)
+                        hoverWorldObject.setHover(false);
                     hoverWorldObject = null;
                 }
             }
@@ -227,21 +228,18 @@ public class Controller {
             public void mouseClicked(MouseEvent e) {
                 // TODO (cvičení 10): Umožněte výběr tělesa kliknutím a aktivní těleso zvýrazněte žlutou barvou.
                 var r = Raycaster.castScreenSingle(worldObjects, camera, new Vec2D(e.getX(), e.getY()), new Vec2D(canvas.getWidth(), canvas.getHeight()), perspectiveHorizontalAngle, perspectiveVerticalAngle);
-                if(r.isPresent()){
+                if (r.isPresent()) {
                     var o = r.get();
-                    if (o != selectedWorldObject){
-                        if (o == hoverWorldObject){
-                            hoverWorldObject.resetColorOverride();
-                            hoverWorldObject = null;
-                        }
-
-                        selectedWorldObject = o;
-                        selectedWorldObject.setColorOverride(Color.GREEN);
+                    if (o != focusedWorldObject) {
+                        if (focusedWorldObject != null)
+                            focusedWorldObject.setFocus(false);
+                        o.setFocus(true);
+                        focusedWorldObject = o;
                     }
-                }
-                else if (selectedWorldObject!=null){
-                    selectedWorldObject.resetColorOverride();
-                    selectedWorldObject = null;
+                } else if (focusedWorldObject != null) {
+                    if (focusedWorldObject != null)
+                        focusedWorldObject.setFocus(false);
+                    focusedWorldObject = null;
                 }
             }
 
