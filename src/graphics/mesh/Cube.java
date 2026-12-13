@@ -37,12 +37,6 @@ public class Cube extends Solid {
                         2, 6,
                         3, 7
                 ));
-    }
-
-    @Override
-    public Shape[] getShapes() {
-        return new BoxShape[]{
-                new BoxShape(new Vec3D(-0.5), new Vec3D(1, 1, 1))
-        };
+        constructShapes(new BoxShape(new Vec3D(-0.5), new Vec3D(1, 1, 1)));
     }
 }

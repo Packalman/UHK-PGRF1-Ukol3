@@ -30,13 +30,9 @@ public class Arrow extends Solid {
                         5, 6
                 )
         );
-    }
-
-    @Override
-    public Shape[] getShapes() {
-        return new Shape[]{
+        constructShapes(
                 new BoxShape(new Vec3D(-0.7, -0.1, -0.05), new Vec3D(1., 0.2, 0.1)),
                 new BoxShape(new Vec3D(0.3, -0.5, -0.05), new Vec3D(0.4, 1., 0.1))
-        };
+        );
     }
 }

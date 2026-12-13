@@ -1,5 +1,7 @@
 package graphics.collision;
 
+import graphics.buffer.VertexBuffer;
+import transforms.Point3D;
 import transforms.Vec2D;
 import transforms.Vec3D;
 
@@ -26,6 +28,38 @@ public class BoxShape extends Shape {
 
     public static BoxShape centered(Vec3D offset, Vec3D size){
         return new BoxShape(offset.sub(size.mul(0.5)), size);
+    }
+
+    public static BoxShape fromVertexBuffer(VertexBuffer vertexBuffer){
+        int size = vertexBuffer.size();
+        if (size<1)
+            return BoxShape.centered(new Vec3D(0.), new Vec3D(0.1));
+
+        double minX, minY, minZ;
+        minX = minY = minZ = Integer.MAX_VALUE;
+        double maxX, maxY, maxZ;
+        maxX = maxY = maxZ = Integer.MIN_VALUE;
+        for (int i = 0; i < size; i++) {
+            var v = vertexBuffer.get(i);
+            double x = v.getX();
+            double y = v.getY();
+            double z = v.getZ();
+
+            if (x < minX)
+                minX = x;
+            if (y < minY)
+                minY = y;
+            if (z < minZ)
+                minZ = z;
+            if (x > maxX)
+                maxX = x;
+            if (y > maxY)
+                maxY = y;
+            if (z > maxZ)
+                maxZ = z;
+        }
+
+        return BoxShape.fromTwoPoints(new Vec3D(minX, minY, minZ), new Vec3D(maxX, maxY, maxZ));
     }
 
     /// This method expects `startPos` and `ray` in local space.

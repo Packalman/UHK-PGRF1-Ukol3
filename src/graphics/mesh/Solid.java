@@ -13,6 +13,8 @@ public abstract class Solid {
     private final IndexBuffer indexBuffer;
     private final VertexBuffer vertexBuffer;
 
+    private Shape[] shapes = new Shape[0];
+
     private Mat4 model;
 
     private Integer colorOverride;
@@ -54,8 +56,12 @@ public abstract class Solid {
         return this.model;
     }
 
-    public Shape[] getShapes(){
-        return new Shape[0];
+    protected void constructShapes(Shape... shapes){
+        this.shapes = shapes;
+    }
+
+    public final Shape[] getShapes(){
+        return shapes;
     }
 
     public int getLineColor(int index){

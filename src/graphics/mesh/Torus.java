@@ -3,7 +3,6 @@ package graphics.mesh;
 import graphics.buffer.IndexBuffer;
 import graphics.buffer.VertexBuffer;
 import graphics.collision.BoxShape;
-import graphics.collision.Shape;
 import transforms.*;
 
 /// Donut
@@ -58,12 +57,8 @@ public class Torus extends Solid {
 
     protected Torus(VertexBuffer vertexBuffer, IndexBuffer indexBuffer) {
         super(vertexBuffer, indexBuffer);
-    }
 
-    @Override
-    public Shape[] getShapes() {
-        return new Shape[]{
-                BoxShape.centered(new Vec3D(0.5, 0., 0.), new Vec3D(0.5)),
+        constructShapes(BoxShape.centered(new Vec3D(0.5, 0., 0.), new Vec3D(0.5)),
                 BoxShape.centered(new Vec3D(-0.5, 0., 0.), new Vec3D(0.5)),
                 BoxShape.centered(new Vec3D(0., 0.5, 0.), new Vec3D(0.5)),
                 BoxShape.centered(new Vec3D(0., -0.5, 0.), new Vec3D(0.5)),
@@ -71,7 +66,6 @@ public class Torus extends Solid {
                 BoxShape.centered(new Vec3D(0.35, 0.35, 0.), new Vec3D(0.4, 0.4, 0.5)),
                 BoxShape.centered(new Vec3D(-0.35, -0.35, 0.), new Vec3D(0.4, 0.4, 0.5)),
                 BoxShape.centered(new Vec3D(-0.35, 0.35, 0.), new Vec3D(0.4, 0.4, 0.5)),
-                BoxShape.centered(new Vec3D(0.35, -0.35, 0.), new Vec3D(0.4, 0.4, 0.5))
-        };
+                BoxShape.centered(new Vec3D(0.35, -0.35, 0.), new Vec3D(0.4, 0.4, 0.5)));
     }
 }

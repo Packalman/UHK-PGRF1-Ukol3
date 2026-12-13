@@ -3,7 +3,6 @@ package graphics.mesh;
 import graphics.buffer.IndexBuffer;
 import graphics.buffer.VertexBuffer;
 import graphics.collision.BoxShape;
-import graphics.collision.Shape;
 import transforms.*;
 
 public class Cylinder extends Solid{
@@ -15,6 +14,7 @@ public class Cylinder extends Solid{
         Point3D referencePoint = new Point3D(0.5, 0, 0);
         double rotationIncrement = (2.*Math.PI)/(double)sides;
         Mat4 rotMat = new Mat4RotZ(rotationIncrement);
+
         for (int i = 0; i < sides; i++) {
             int pIndex = i*2;
             points[pIndex] = new Point3D(referencePoint.getX(), referencePoint.getY(), 0.5);
@@ -40,13 +40,8 @@ public class Cylinder extends Solid{
 
     protected Cylinder(VertexBuffer vertexBuffer, IndexBuffer indexBuffer) {
         super(vertexBuffer, indexBuffer);
-    }
 
-    @Override
-    public Shape[] getShapes() {
-        return new Shape[]{
-                new BoxShape(new Vec3D(-0.35, -0.5, -0.5), new Vec3D(0.7, 1., 1.)),
-                new BoxShape(new Vec3D(-0.5, -0.35, -0.5), new Vec3D(1., 0.7, 1.))
-        };
+        constructShapes(new BoxShape(new Vec3D(-0.35, -0.5, -0.5), new Vec3D(0.7, 1., 1.)),
+                new BoxShape(new Vec3D(-0.5, -0.35, -0.5), new Vec3D(1., 0.7, 1.)));
     }
 }
