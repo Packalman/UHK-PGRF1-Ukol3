@@ -93,9 +93,9 @@ public class Controller {
                 new Point3D(0, 1, 1.5),
         };
 
-        var bezier = Curve.bezier(points[0], points[1], points[2], points[3]);
-        var coon = Curve.coon(points[0], points[1], points[2], points[3]);
-        var ferguson = Curve.ferguson(points[1], points[2], points[0], points[3]);
+        var bezier = CubicCurve.bezier(points[0], points[1], points[2], points[3]);
+        var coon = CubicCurve.coon(points[0], points[1], points[2], points[3]);
+        var ferguson = CubicCurve.ferguson(points[1], points[2], points[0], points[3]);
 
         SHAPE_CATEGORIES = List.of(
                 new ShapeCategory("Tělesa I. kategorie")
@@ -116,7 +116,9 @@ public class Controller {
                         .addWorldObject(new WorldObject(new Lines(points), 1, -1.5, 0, sidebar))
                         .addWorldObject(new WorldObject(new Lines(points), 1, 1.5, 0, sidebar)),
                 new ShapeCategory("Animovaná tělesa")
-                        .addWorldObject(animatedCube)
+                        .addWorldObject(animatedCube),
+                new ShapeCategory("Parametrická křivka")
+                        .addWorldObject(new WorldObject(new ParameterCurve(128), -5, 2, 0, sidebar))
         );
 
         viewport = new Viewport(canvas.getWidth(), canvas.getHeight());
