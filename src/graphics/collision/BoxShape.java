@@ -12,6 +12,22 @@ public class BoxShape extends Shape {
         this.size = size;
     }
 
+    public static BoxShape fromTwoPoints(Vec3D a, Vec3D b){
+        Vec3D min = new Vec3D(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()));
+
+        Vec3D size = new Vec3D(
+                Math.abs(a.getX()-b.getX()),
+                Math.abs(a.getY()-b.getY()),
+                Math.abs(a.getZ()-b.getZ())
+        );
+
+        return new BoxShape(min, size);
+    }
+
+    public static BoxShape centered(Vec3D offset, Vec3D size){
+        return new BoxShape(offset.sub(size.mul(0.5)), size);
+    }
+
     /// This method expects `startPos` and `ray` in local space.
     /// It is needed to firstly convert the vectors from world space to use this method.
     @Override
