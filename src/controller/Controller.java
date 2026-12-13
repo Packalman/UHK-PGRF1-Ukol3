@@ -10,6 +10,7 @@ import graphics.world_object.WorldObject;
 import transforms.*;
 import view.Canvas;
 import view.gui.CheckBox;
+import view.gui.Sidebar;
 import view.gui.Toolbar;
 
 import java.awt.*;
@@ -38,6 +39,7 @@ public class Controller {
 
     private final Canvas canvas;
     private final Toolbar toolbar;
+    private final Sidebar sidebar;
 
     private final List<WorldObject> worldObjects;
     private WorldObject hoverWorldObject; // World object currently under the mouse
@@ -57,30 +59,28 @@ public class Controller {
 
     private final Axis axisSolid = new Axis();
 
-    private final WorldObject cursor3d = new WorldObject(new Cursor3D());
-
     private Camera camera = new Camera();
     private final HashSet<Integer> pressedKeys = new HashSet<>();
     private boolean runUpdateLoop = true;
     /* -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=- Constructors -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= */
 
-    public Controller(Canvas canvas, Toolbar toolbar) {
+    public Controller(Canvas canvas, Toolbar toolbar, Sidebar sidebar) {
         this.canvas = canvas;
         this.toolbar = toolbar;
+        this.sidebar = sidebar;
 
         solids = new ArrayList<>();
         solids.add(Curve.coon());
         solids.add(Curve.bezier());
 
         worldObjects = new ArrayList<>();
-        worldObjects.add(new WorldObject(new Triangle(), 3, -5, 0));
-        worldObjects.add(new WorldObject(new Arrow(), 3, -4, 0));
-        worldObjects.add(new WorldObject(new Pyramid(), 3, -3, 0));
-        worldObjects.add(new WorldObject(new Cylinder(12), 3, -2, 0));
-        worldObjects.add(new WorldObject(new Torus(12, 12), 3, -1, 0));
-        worldObjects.add(new WorldObject(new Cube(), 3, 4, 0));
-        worldObjects.add(new WorldObject(new Cube(), 3, 2, 0));
-        worldObjects.add(cursor3d);
+        worldObjects.add(new WorldObject(new Triangle(), 3, -5, 0, sidebar));
+        worldObjects.add(new WorldObject(new Arrow(), 3, -4, 0, sidebar));
+        worldObjects.add(new WorldObject(new Pyramid(), 3, -3, 0, sidebar));
+        worldObjects.add(new WorldObject(new Cylinder(12), 3, -2, 0, sidebar));
+        worldObjects.add(new WorldObject(new Torus(12, 12), 3, -1, 0, sidebar));
+        worldObjects.add(new WorldObject(new Cube(), 3, 4, 0, sidebar));
+        worldObjects.add(new WorldObject(new Cube(), 3, 2, 0, sidebar));
 
         viewport = new Viewport(canvas.getWidth(), canvas.getHeight());
 
@@ -226,7 +226,6 @@ public class Controller {
 
             @Override
             public void mouseClicked(MouseEvent e) {
-                // TODO (cvičení 10): Umožněte výběr tělesa kliknutím a aktivní těleso zvýrazněte žlutou barvou.
                 var r = Raycaster.castScreenSingle(worldObjects, camera, new Vec2D(e.getX(), e.getY()), new Vec2D(canvas.getWidth(), canvas.getHeight()), perspectiveHorizontalAngle, perspectiveVerticalAngle);
                 if (r.isPresent()) {
                     var o = r.get();

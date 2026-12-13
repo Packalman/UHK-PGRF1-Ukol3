@@ -1,5 +1,6 @@
 package view;
 
+import view.gui.Sidebar;
 import view.gui.Toolbar;
 
 import javax.swing.*;
@@ -16,6 +17,7 @@ public class Window extends JFrame {
 
     private final Canvas canvas;
     private final Toolbar toolbar;
+    private final Sidebar sidebar;
 
     /* -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=- Constructors -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= */
 
@@ -26,8 +28,10 @@ public class Window extends JFrame {
         setResizable(false);
 
         toolbar = new Toolbar();
+        sidebar = new Sidebar();
         canvas = new Canvas(width, height);
         add(toolbar, BorderLayout.NORTH);
+        add(sidebar, BorderLayout.EAST);
         add(canvas, BorderLayout.CENTER);
         pack();
 
@@ -47,4 +51,7 @@ public class Window extends JFrame {
         return toolbar;
     }
 
+    public Sidebar getSidebar(){
+        return sidebar;
+    }
 }

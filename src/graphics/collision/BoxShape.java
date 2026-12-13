@@ -12,9 +12,8 @@ public class BoxShape extends Shape {
         this.size = size;
     }
 
-    // TODO: return distance instead
     /// This method expects `startPos` and `ray` in local space.
-    /// It is needed to firstly convert the vectors from world space.
+    /// It is needed to firstly convert the vectors from world space to use this method.
     @Override
     public Optional<Double> intersect(Vec3D startPos, Vec3D ray) {
         double startX = startPos.getX() - offset.getX();

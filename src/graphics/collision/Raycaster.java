@@ -8,7 +8,6 @@ import transforms.Vec3D;
 import java.util.Optional;
 
 public class Raycaster {
-    //TODO: return WorldObject instead (as Optional)
     public static Optional<WorldObject> cast(Iterable<? extends WorldObject> worldObjects, Vec3D worldPos, Vec3D direction){
         double distance = -1;
         WorldObject nearestObject = null;

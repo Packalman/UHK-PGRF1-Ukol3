@@ -20,7 +20,7 @@ public class Main {
     public static void main(String[] args) {
         invokeLater(() -> {
             Window window = new Window(800, 600);
-            Controller controller = new Controller(window.getCanvas(), window.getToolbar());
+            Controller controller = new Controller(window.getCanvas(), window.getToolbar(), window.getSidebar());
             controller.init();
 
             window.addWindowListener(new WindowAdapter() {
