@@ -185,7 +185,7 @@ public class WorldObject implements Sidebar.SidebarUpdateListener {
             if (hover) {
                 solid.setColorOverride(Color.GREEN);
             } else {
-                solid.setColorOverride(Color.YELLOW);
+                solid.setColorOverride(new Color(0, 166, 83));
             }
         } else {
             if (hover) {
