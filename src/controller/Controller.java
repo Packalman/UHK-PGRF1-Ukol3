@@ -36,13 +36,13 @@ import static javax.swing.KeyStroke.getKeyStroke;
 
 public class Controller {
 
-    private static final List<String> SHAPE_NAMES = List.of("Tvar A", "Tvar B", "Tvar C", "Kubika");
+    private final List<ShapeCategory> SHAPE_CATEGORIES;
 
     private final Canvas canvas;
     private final Toolbar toolbar;
     private final Sidebar sidebar;
 
-    private final List<WorldObject> worldObjects;
+    private final List<WorldObject> worldObjects = new ArrayList<>();
     private WorldObject hoverWorldObject; // World object currently under the mouse
     private WorldObject focusedWorldObject; // Selected, editable world-object
 
@@ -73,20 +73,8 @@ public class Controller {
         this.sidebar = sidebar;
 
         solids = new ArrayList<>();
-        solids.add(Curve.coon());
-        solids.add(Curve.bezier());
-
-        worldObjects = new ArrayList<>();
-        worldObjects.add(new WorldObject(new Triangle(), 3, -5, 0, sidebar));
-        worldObjects.add(new WorldObject(new Arrow(), 3, -4, 0, sidebar));
-        worldObjects.add(new WorldObject(new Pyramid(), 3, -3, 0, sidebar));
-        worldObjects.add(new WorldObject(new Cylinder(12), 3, -2, 0, sidebar));
-        worldObjects.add(new WorldObject(new Torus(12, 12), 3, -1, 0, sidebar));
-        worldObjects.add(new WorldObject(new Cube(), 3, 4, 0, sidebar));
-        worldObjects.add(new WorldObject(new Cube(), 3, 2, 0, sidebar));
 
         var animatedCube = new WorldObject(new Cube(), 3, 4, 2, sidebar);
-        worldObjects.add(animatedCube);
         solidAnimation = new Animation(6, true, animatedCube);
         solidAnimation.insertKeyFrame(0);
         solidAnimation.insertKeyFrame(1., new Vec3D(animatedCube.getPosition()), animatedCube.getScale(), new Vec3D(Math.PI*2*4, 0, 0));
@@ -97,6 +85,39 @@ public class Controller {
         solidAnimation.insertKeyFrame(5., animatedCube.getPosition().add(new Vec3D(1, 0, 0)), new Vec3D(3, 1, 1), new Vec3D());
         solidAnimation.insertKeyFrame(6., animatedCube.getPosition(), new Vec3D(1), new Vec3D());
         solidAnimation.start();
+
+        var points = new Point3D[]{
+                new Point3D(0, 0, 0),
+                new Point3D(0, 0.1, 0.5),
+                new Point3D(0, 0.9, -0.5),
+                new Point3D(0, 1, 1.5),
+        };
+
+        var bezier = Curve.bezier(points[0], points[1], points[2], points[3]);
+        var coon = Curve.coon(points[0], points[1], points[2], points[3]);
+        var ferguson = Curve.ferguson(points[1], points[2], points[0], points[3]);
+
+        SHAPE_CATEGORIES = List.of(
+                new ShapeCategory("Tělesa I. kategorie")
+                        .addWorldObject(new WorldObject(new Triangle(), 3, -5, 0, sidebar))
+                        .addWorldObject(new WorldObject(new Arrow(), 3, -4, 0, sidebar))
+                        .addWorldObject(new WorldObject(new Pyramid(), 3, -3, 0, sidebar))
+                        .addWorldObject(new WorldObject(new Cube(), 3, 4, 0, sidebar)),
+                new ShapeCategory("Tělesa II. kategorie")
+                        .addWorldObject(new WorldObject(new Cylinder(12), 3, -2, 0, sidebar)),
+                new ShapeCategory("Tělesa III. kategorie")
+                        .addWorldObject(new WorldObject(new Torus(12, 12), 3, -1, 0, sidebar)),
+                new ShapeCategory("Kubická tělesa")
+                        .addWorldObject(new WorldObject(bezier, 1, 0, 0, sidebar))
+                        .addWorldObject(new WorldObject(coon, 1, -1.5, 0, sidebar))
+                        .addWorldObject(new WorldObject(ferguson, 1, 1.5, 0, sidebar)),
+                new ShapeCategory("Lešení kubických těles")
+                        .addWorldObject(new WorldObject(new Lines(points), 1, 0, 0, sidebar))
+                        .addWorldObject(new WorldObject(new Lines(points), 1, -1.5, 0, sidebar))
+                        .addWorldObject(new WorldObject(new Lines(points), 1, 1.5, 0, sidebar)),
+                new ShapeCategory("Animovaná tělesa")
+                        .addWorldObject(animatedCube)
+        );
 
         viewport = new Viewport(canvas.getWidth(), canvas.getHeight());
 
@@ -131,9 +152,6 @@ public class Controller {
         registerShapesPopupListener();
         registerInputListeners();
         registerResetShortcut();
-
-        camera = camera.addAzimuth(0);
-
         render();
         startUpdateLoop();
     }
@@ -152,8 +170,8 @@ public class Controller {
     }
 
     private void registerShapeOptions() {
-        for (String name : SHAPE_NAMES) {
-            toolbar.registerShapeOption(name);
+        for (var category : SHAPE_CATEGORIES) {
+            toolbar.registerShapeOption(category.getName());
         }
     }
 
@@ -194,10 +212,16 @@ public class Controller {
         });
 
         for (CheckBox option : toolbar.getShapeOptions().values()) {
-            option.addActionListener(e -> {
-                // TODO (cvičení 10): Podle stavu checkboxu zobrazte nebo skryjte odpovídající těleso či kubiku.
-                render();
-            });
+            option.addActionListener(e -> updateWorldObjectList());
+        }
+    }
+
+    private void updateWorldObjectList(){
+        worldObjects.clear();
+        for (var category : SHAPE_CATEGORIES){
+            if (toolbar.getShapeOptions().get(category.getName()).isSelected()){
+                worldObjects.addAll(category.worldObjects);
+            }
         }
     }
 
@@ -392,8 +416,6 @@ public class Controller {
         meshRenderer.render(solids, viewport, Color.ORANGE);
         meshRenderer.renderWorldObjects(worldObjects, viewport, Color.ORANGE);
 
-        // TODO (cvičení 11): Vytvořte Fergusonovu, Bézierovu a Coonsovu kubiku pomocí třídy Cubic a čtyř řídicích bodů.
-        // TODO (cvičení 11): Vzorkujte křivky pomocí compute(t) a sousední body propojte úsečkami.
         // TODO (cvičení 11): Vytvořte bikubickou plochu ze 16 řídicích bodů a vykreslete její síť pomocí compute(u, v).
 
         // BONUS (cvičení 10): Zobrazte ve středu vybraného tělesa gizmo pro jeho posouvání, otáčení a změnu měřítka.
@@ -424,6 +446,25 @@ public class Controller {
 
         ProjectionType(String buttonName){
             this.buttonName = buttonName;
+        }
+    }
+
+    private static class ShapeCategory
+    {
+        private final String name;
+        private final List<WorldObject> worldObjects = new ArrayList<>();
+
+        public ShapeCategory(String name){
+            this.name = name;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public ShapeCategory addWorldObject(WorldObject worldObject){
+            worldObjects.add(worldObject);
+            return this;
         }
     }
 }
