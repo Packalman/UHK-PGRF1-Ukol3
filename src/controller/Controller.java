@@ -435,7 +435,6 @@ public class Controller {
         toolbar.getRaycastCheckBox().setSelected(false);
 
 
-        // TODO (cvičení 10): Obnovte výchozí kameru, projekci a transformace těles. Zrušte aktivní výběr.
         camera = new Camera();
         toolbar.getCameraButton().setText(ProjectionType.Perspective.buttonName);
         projectionType = ProjectionType.Perspective;
