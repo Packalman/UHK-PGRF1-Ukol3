@@ -84,6 +84,31 @@ public class WorldObject implements Sidebar.SidebarUpdateListener {
 
     public void setPosition(Vec3D position) {
         this.position = position;
+        reconstructMatrices();
+    }
+
+    public void setScale(Vec3D scale) {
+        this.scale = scale;
+        reconstructMatrices();
+    }
+
+    public void setRotation(Vec3D rotation) {
+        yaw = rotation.getX();
+        pitch = rotation.getY();
+        roll = rotation.getZ();
+        reconstructMatrices();
+    }
+
+    public Vec3D getPosition() {
+        return position;
+    }
+
+    public Vec3D getScale() {
+        return scale;
+    }
+
+    public Vec3D getRotation() {
+        return new Vec3D(yaw, pitch, roll);
     }
 
     public void setFocus(boolean focus) {

@@ -118,9 +118,8 @@ public class Sidebar extends JPanel {
     }
 
     private void initializeNumericTextArea(JTextComponent textArea) {
-        //TODO: Allow only valid numerical entries!
         String allowedChars = "0123456789-.";
-        textArea.setDocument(new PlainDocument(){
+        textArea.setDocument(new PlainDocument() {
             @Override
             public void insertString(int offs, String str, AttributeSet a) throws BadLocationException {
                 if (str.length()==1) {
@@ -129,12 +128,32 @@ public class Sidebar extends JPanel {
                     if (str.equals(","))
                         super.insertString(offs, ".", a);
                 }
-                else{ //TODO: fix certain cases of this condition
+                else if (getLength() == 0){
                     try{
                         Double.parseDouble(str);
                         super.insertString(offs, str, a);
                     }
                     catch (Exception _) {}
+                }
+                else {
+                    var s = getText(0, getLength()) + str;
+                    StringBuilder toInsert = new StringBuilder();
+                    boolean success = true;
+                    for (int i = 0; i < s.length(); i++) {
+                        var sub = s.substring(i, i+1);
+                        if (allowedChars.contains(sub)){
+                            toInsert.append(sub);
+                        } else if (sub.equals(",")) {
+                            toInsert.append(".");
+                        }
+                        else {
+                            i = s.length();
+                            success = false;
+                        }
+                    }
+
+                    if (success)
+                        super.insertString(offs, toInsert.toString(), a);
                 }
             }
         });
@@ -167,10 +186,11 @@ public class Sidebar extends JPanel {
                     }
                     updateListeners();
                 }
-                if (e.getKeyCode() == KeyEvent.VK_ESCAPE || e.getKeyCode() == KeyEvent.VK_C){
+                if (e.getKeyCode() == KeyEvent.VK_ESCAPE){
                     textArea.setText("0.0");
                     updateListeners();
                 }
+                super.keyReleased(e);
             }
         });
         textArea.setText("0.0");

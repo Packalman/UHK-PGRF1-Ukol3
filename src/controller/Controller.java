@@ -1,5 +1,6 @@
 package controller;
 
+import graphics.animation.Animation;
 import graphics.collision.Raycaster;
 import graphics.mesh.*;
 import graphics.rasterizer.GraphicsLineRasterizer;
@@ -59,6 +60,8 @@ public class Controller {
 
     private final Axis axisSolid = new Axis();
 
+    private final Animation solidAnimation;
+
     private Camera camera = new Camera();
     private final HashSet<Integer> pressedKeys = new HashSet<>();
     private boolean runUpdateLoop = true;
@@ -81,6 +84,19 @@ public class Controller {
         worldObjects.add(new WorldObject(new Torus(12, 12), 3, -1, 0, sidebar));
         worldObjects.add(new WorldObject(new Cube(), 3, 4, 0, sidebar));
         worldObjects.add(new WorldObject(new Cube(), 3, 2, 0, sidebar));
+
+        var animatedCube = new WorldObject(new Cube(), 3, 4, 2, sidebar);
+        worldObjects.add(animatedCube);
+        solidAnimation = new Animation(6, true, animatedCube);
+        solidAnimation.insertKeyFrame(0);
+        solidAnimation.insertKeyFrame(1., new Vec3D(animatedCube.getPosition()), animatedCube.getScale(), new Vec3D(Math.PI*2*4, 0, 0));
+        solidAnimation.insertKeyFrame(3., new Vec3D(animatedCube.getPosition()), animatedCube.getScale(), new Vec3D(Math.PI*2*8, 0, 0));
+        solidAnimation.insertKeyFrame(4., new Vec3D(animatedCube.getPosition()), animatedCube.getScale(), new Vec3D(Math.PI*2*9, 0, 0));
+        solidAnimation.insertKeyFrame(4.0001, new Vec3D(animatedCube.getPosition()), animatedCube.getScale(), new Vec3D(0, 0, 0));
+        solidAnimation.insertKeyFrame(4.0002);
+        solidAnimation.insertKeyFrame(5., animatedCube.getPosition().add(new Vec3D(1, 0, 0)), new Vec3D(3, 1, 1), new Vec3D());
+        solidAnimation.insertKeyFrame(6., animatedCube.getPosition(), new Vec3D(1), new Vec3D());
+        solidAnimation.start();
 
         viewport = new Viewport(canvas.getWidth(), canvas.getHeight());
 
@@ -190,8 +206,6 @@ public class Controller {
             @Override
             public void keyPressed(KeyEvent e) {
                 pressedKeys.add(e.getKeyCode());
-                // TODO (cvičení 10): Umožněte posunutí, otočení a změnu měřítka vybraného tělesa.
-                // BONUS (cvičení 10): Přidejte přepínání mezi globálními a lokálními transformacemi.
             }
 
             @Override
@@ -350,6 +364,7 @@ public class Controller {
 
         meshRenderer.setView(camera.getViewMatrix());
         render();
+        solidAnimation.tick(delta);
     }
 
     /* -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= Rendering -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= */
@@ -377,7 +392,6 @@ public class Controller {
         meshRenderer.render(solids, viewport, Color.ORANGE);
         meshRenderer.renderWorldObjects(worldObjects, viewport, Color.ORANGE);
 
-        // TODO (cvičení 10): Rozšiřte scénu alespoň o tři různá tělesa z každé skupiny a respektujte jejich viditelnost.
         // TODO (cvičení 11): Vytvořte Fergusonovu, Bézierovu a Coonsovu kubiku pomocí třídy Cubic a čtyř řídicích bodů.
         // TODO (cvičení 11): Vzorkujte křivky pomocí compute(t) a sousední body propojte úsečkami.
         // TODO (cvičení 11): Vytvořte bikubickou plochu ze 16 řídicích bodů a vykreslete její síť pomocí compute(u, v).
