@@ -163,7 +163,6 @@ public class Sidebar extends JPanel {
                 try{
                     double value = Double.parseDouble(textArea.getText());
                     textArea.setText(String.valueOf(value));
-                    System.out.println(value);
                 }
                 catch (NumberFormatException exception){
                     textArea.setText("0.0");
@@ -179,7 +178,6 @@ public class Sidebar extends JPanel {
                     try{
                         double value = Double.parseDouble(textArea.getText());
                         textArea.setText(String.valueOf(value));
-                        System.out.println(value);
                     }
                     catch (NumberFormatException exception){
                         textArea.setText("0.0");
@@ -201,7 +199,7 @@ public class Sidebar extends JPanel {
     }
 
     public void removeListener(SidebarUpdateListener listener) {
-        System.out.println(listeners.remove(listener));
+        listeners.remove(listener);
     }
 
     private void updateListeners() {
