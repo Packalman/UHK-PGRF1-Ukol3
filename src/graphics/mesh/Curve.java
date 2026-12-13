@@ -11,7 +11,7 @@ public abstract class Curve extends Solid {
 
     public Curve(VertexBuffer vertexBuffer, int segments) {
         super(vertexBuffer, new IndexBuffer(getIndicies(segments)));
-        if (segments < 2)
+        if (segments < 1)
             throw new IllegalArgumentException();
 
         this.segments = segments;
@@ -26,6 +26,10 @@ public abstract class Curve extends Solid {
         }
 
         return indicies;
+    }
+
+    public int getSegments() {
+        return segments;
     }
 
     @Override
@@ -61,4 +65,6 @@ public abstract class Curve extends Solid {
 
         return new Shape[] { BoxShape.fromTwoPoints(new Vec3D(minX, minY, minZ), new Vec3D(maxX, maxY, maxZ)) };
     }
+
+    public abstract Curve withChangedDetail(int segments);
 }

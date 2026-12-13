@@ -23,6 +23,7 @@ public class Sidebar extends JPanel {
     private final JTextComponent rotYawTextArea;
     private final JTextComponent rotPitchTextArea;
     private final JTextComponent rotRollTextArea;
+    private final JTextComponent curveDetailTextArea;
     private final JPanel controls;
 
     private final List<SidebarUpdateListener> listeners = new ArrayList<>();
@@ -48,25 +49,30 @@ public class Sidebar extends JPanel {
         posXTextArea = registerTextArea("<html>Pozice <span color='red'>X</span>:</html>", "Nastavení pozice na ose X");
         posYTextArea = registerTextArea("<html>Pozice <span color='green'>Y</span>:</html>", "Nastavení pozice na ose Y");
         posZTextArea = registerTextArea("<html>Pozice <span color='blue'>Z</span>:</html>", "Nastavení pozice na ose Z");
-        initializeNumericTextArea(posXTextArea);
-        initializeNumericTextArea(posYTextArea);
-        initializeNumericTextArea(posZTextArea);
+        initializeDecimalNumericTextArea(posXTextArea);
+        initializeDecimalNumericTextArea(posYTextArea);
+        initializeDecimalNumericTextArea(posZTextArea);
 
         registerLabel("Škála");
         scaleXTextArea = registerTextArea("<html>Škála <span color='red'>X</span>:</html>", "Nastavení škály na ose X");
         scaleYTextArea = registerTextArea("<html>Škála <span color='green'>Y</span>:</html>", "Nastavení škály na ose Y");
         scaleZTextArea = registerTextArea("<html>Škála <span color='blue'>Z</span>:</html>", "Nastavení škály na ose Z");
-        initializeNumericTextArea(scaleXTextArea);
-        initializeNumericTextArea(scaleYTextArea);
-        initializeNumericTextArea(scaleZTextArea);
+        initializeDecimalNumericTextArea(scaleXTextArea);
+        initializeDecimalNumericTextArea(scaleYTextArea);
+        initializeDecimalNumericTextArea(scaleZTextArea);
 
         registerLabel("Rotace");
         rotYawTextArea = registerTextArea("Rotace Yaw: ", "Nastavení rotace 'Yaw'");
         rotPitchTextArea = registerTextArea("Rotace Pitch: ", "Nastavení rotace 'Pitch'");
         rotRollTextArea = registerTextArea("Rotace Roll: ", "Nastavení rotace 'Roll'");
-        initializeNumericTextArea(rotYawTextArea);
-        initializeNumericTextArea(rotPitchTextArea);
-        initializeNumericTextArea(rotRollTextArea);
+        initializeDecimalNumericTextArea(rotYawTextArea);
+        initializeDecimalNumericTextArea(rotPitchTextArea);
+        initializeDecimalNumericTextArea(rotRollTextArea);
+
+        registerLabel("Detail křivky");
+        curveDetailTextArea = registerTextArea("Detail křivky: ", "Počet segmentů úsečke, ze kterých se skládá");
+        initializeCurveDetailTextArea(curveDetailTextArea);
+
 
 
         JPanel controlsContainer = new JPanel();
@@ -117,7 +123,7 @@ public class Sidebar extends JPanel {
         return textArea;
     }
 
-    private void initializeNumericTextArea(JTextComponent textArea) {
+    private void initializeDecimalNumericTextArea(JTextComponent textArea) {
         String allowedChars = "0123456789-.";
         textArea.setDocument(new PlainDocument() {
             @Override
@@ -194,6 +200,84 @@ public class Sidebar extends JPanel {
         textArea.setText("0.0");
     }
 
+    private void initializeCurveDetailTextArea(JTextComponent textArea) {
+        String allowedChars = "0123456789";
+        textArea.setDocument(new PlainDocument() {
+            @Override
+            public void insertString(int offs, String str, AttributeSet a) throws BadLocationException {
+                if (str.length()==1) {
+                    if (allowedChars.contains(str))
+                        super.insertString(offs, str, a);
+                }
+                else if (getLength() == 0){
+                    try{
+                        var i = Integer.parseInt(str);
+                        if (i>0)
+                            super.insertString(offs, str, a);
+                    }
+                    catch (Exception _) {}
+                }
+                else {
+                    var s = getText(0, getLength()) + str;
+                    StringBuilder toInsert = new StringBuilder();
+                    boolean success = true;
+                    for (int i = 0; i < s.length(); i++) {
+                        var sub = s.substring(i, i+1);
+                        if (allowedChars.contains(sub)){
+                            toInsert.append(sub);
+                        }
+                        else {
+                            i = s.length();
+                            success = false;
+                        }
+                    }
+
+                    if (success)
+                        super.insertString(offs, toInsert.toString(), a);
+                }
+            }
+        });
+        textArea.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent e) {
+                try{
+                    int value = Integer.parseInt(textArea.getText());
+                    if (value<1)
+                        throw new NumberFormatException("Too small number");
+                    textArea.setText(String.valueOf(value));
+                }
+                catch (NumberFormatException _){
+                    textArea.setText("1");
+                }
+                updateListeners();
+            }
+        });
+        textArea.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyReleased(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER)
+                {
+                    try{
+                        int value = Integer.parseInt(textArea.getText());
+                        if (value < 1)
+                            throw new NumberFormatException("Too small number");
+                        textArea.setText(String.valueOf(value));
+                    }
+                    catch (NumberFormatException _){
+                        textArea.setText("1");
+                    }
+                    updateListeners();
+                }
+                if (e.getKeyCode() == KeyEvent.VK_ESCAPE){
+                    textArea.setText("1");
+                    updateListeners();
+                }
+                super.keyReleased(e);
+            }
+        });
+        textArea.setText("1");
+    }
+
     public void addListener(SidebarUpdateListener listener) {
         listeners.add(listener);
     }
@@ -244,6 +328,10 @@ public class Sidebar extends JPanel {
 
     public JTextComponent getRotRollTextArea() {
         return rotRollTextArea;
+    }
+
+    public JTextComponent getCurveDetailTextArea() {
+        return curveDetailTextArea;
     }
 
     @Override

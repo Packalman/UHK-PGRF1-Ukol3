@@ -18,4 +18,9 @@ public class ParameterCurve extends Curve {
         }
         return vertices;
     }
+
+    @Override
+    public Curve withChangedDetail(int segments) {
+        return new ParameterCurve(segments);
+    }
 }

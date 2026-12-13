@@ -1,5 +1,6 @@
 package graphics.world_object;
 
+import graphics.mesh.Curve;
 import graphics.mesh.Solid;
 import transforms.*;
 import view.gui.Sidebar;
@@ -8,7 +9,7 @@ import java.awt.*;
 import java.util.Optional;
 
 public class WorldObject implements Sidebar.SidebarUpdateListener {
-    private final Solid solid;
+    private Solid solid;
     private final Sidebar sidebar;
     private Vec3D position;
     private Vec3D scale;
@@ -127,6 +128,10 @@ public class WorldObject implements Sidebar.SidebarUpdateListener {
             sidebar.getRotPitchTextArea().setText(String.valueOf(pitch/Math.PI*180.));
             sidebar.getRotRollTextArea().setText(String.valueOf(roll/Math.PI*180.));
 
+            if (solid instanceof Curve curve){
+                sidebar.getCurveDetailTextArea().setText(String.valueOf(curve.getSegments()));
+            }
+
             sidebar.addListener(this);
         }
         else
@@ -150,6 +155,10 @@ public class WorldObject implements Sidebar.SidebarUpdateListener {
             this.yaw = Double.parseDouble(sidebar.getRotYawTextArea().getText())/180.*Math.PI;
             this.pitch = Double.parseDouble(sidebar.getRotPitchTextArea().getText())/180.*Math.PI;
             this.roll = Double.parseDouble(sidebar.getRotRollTextArea().getText())/180.*Math.PI;
+
+            if (solid instanceof Curve curve){
+                this.solid = curve.withChangedDetail(Integer.parseInt(sidebar.getCurveDetailTextArea().getText()));
+            }
 
             reconstructMatrices();
         }catch (Exception e){
