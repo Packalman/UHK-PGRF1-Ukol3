@@ -1,5 +1,6 @@
 package graphics.world_object;
 
+import graphics.mesh.BicubicArea;
 import graphics.mesh.Curve;
 import graphics.mesh.Solid;
 import transforms.*;
@@ -132,6 +133,10 @@ public class WorldObject implements Sidebar.SidebarUpdateListener {
                 sidebar.getCurveDetailTextArea().setText(String.valueOf(curve.getSegments()));
             }
 
+            if (solid instanceof BicubicArea bicubicArea){
+                sidebar.getCurveDetailTextArea().setText(String.valueOf(bicubicArea.getDetail()));
+            }
+
             sidebar.addListener(this);
         }
         else
@@ -158,6 +163,10 @@ public class WorldObject implements Sidebar.SidebarUpdateListener {
 
             if (solid instanceof Curve curve){
                 this.solid = curve.withChangedDetail(Integer.parseInt(sidebar.getCurveDetailTextArea().getText()));
+            }
+
+            if (solid instanceof BicubicArea bicubicArea){
+                this.solid = bicubicArea.withChangedDetail(Integer.parseInt(sidebar.getCurveDetailTextArea().getText()));
             }
 
             reconstructMatrices();

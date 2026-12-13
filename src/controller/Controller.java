@@ -115,10 +115,12 @@ public class Controller {
                         .addWorldObject(new WorldObject(new Lines(points), 1, 0, 0, sidebar))
                         .addWorldObject(new WorldObject(new Lines(points), 1, -1.5, 0, sidebar))
                         .addWorldObject(new WorldObject(new Lines(points), 1, 1.5, 0, sidebar)),
-                new ShapeCategory("Animovaná tělesa")
-                        .addWorldObject(animatedCube),
                 new ShapeCategory("Parametrická křivka")
-                        .addWorldObject(new WorldObject(new ParameterCurve(128), -5, 2, 0, sidebar))
+                        .addWorldObject(new WorldObject(new ParameterCurve(128), -5, 2, 0, sidebar)),
+                new ShapeCategory("Bikubický plát")
+                        .addWorldObject(new WorldObject(new BicubicArea(20), 2, 3, 0, sidebar)),
+                new ShapeCategory("Animovaná tělesa")
+                        .addWorldObject(animatedCube)
         );
 
         viewport = new Viewport(canvas.getWidth(), canvas.getHeight());
